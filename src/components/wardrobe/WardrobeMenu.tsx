@@ -172,7 +172,7 @@ export function WardrobeMenu({
             ) : (
               <Sun size={16} strokeWidth={1.7} />
             )}
-            <span>{theme === "dark" ? "Dark Mode" : "Sky Daylight"}</span>
+            <span>{theme === "dark" ? "Dark Mode" : theme === "studio" ? "Blossom Sky" : "Meadow Daylight"}</span>
             <span className={`lg-switch ${theme === "dark" ? "on" : ""}`} aria-hidden="true">
               <span className="lg-switch-thumb" />
             </span>
@@ -187,7 +187,7 @@ export function WardrobeMenu({
                 aria-pressed={theme === mode}
                 onClick={() => onSetTheme(mode)}
               >
-                {mode === "sky" ? "Sky" : mode === "studio" ? "Botanical" : "Obsidian"}
+                {mode === "sky" ? "Meadow" : mode === "studio" ? "Blossom" : "Obsidian"}
               </button>
             ))}
           </div>
