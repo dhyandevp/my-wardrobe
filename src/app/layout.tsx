@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight } from "next/font/google";
+import localFont from "next/font/local";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const interTight = Inter_Tight({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const interTight = localFont({
+  src: "./fonts/InterTight-latin.woff2",
+  weight: "100 900",
   variable: "--font-inter-tight",
   display: "swap",
 });
