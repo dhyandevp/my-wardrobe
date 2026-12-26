@@ -23,7 +23,7 @@ import { OutfitFigure } from "./Garment";
 import { Rail } from "./Rail";
 import { ItemDialog } from "./ItemDialog";
 import { LiquidGlassDefs } from "./LiquidGlassDefs";
-import { MenuTriggerIcon, WardrobeMenu } from "./WardrobeMenu";
+import { MenuTriggerIcon, WardrobeMenu, type BackdropTheme } from "./WardrobeMenu";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 export function WardrobeApp() {
@@ -35,7 +35,7 @@ export function WardrobeApp() {
   const [items, setItems] = useState<Item[]>(seedItems);
   const [outfits, setOutfits] = useState<Outfit[]>([]);
   const [ready, setReady] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [theme, setTheme] = useState<BackdropTheme>("sky");
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
 
@@ -59,11 +59,13 @@ export function WardrobeApp() {
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem("wardrobe-theme-v1");
-      if (savedTheme === "dark") {
-        setDarkMode(true);
-        document.documentElement.classList.add("dark");
-      } else if (savedTheme === "light") {
-        setDarkMode(false);
+      if (savedTheme === "dark" || savedTheme === "studio" || savedTheme === "sky") {
+        setTheme(savedTheme);
+        document.documentElement.dataset.theme = savedTheme;
+        document.documentElement.classList.toggle("dark", savedTheme === "dark");
+      } else {
+        setTheme("sky");
+        document.documentElement.dataset.theme = "sky";
         document.documentElement.classList.remove("dark");
       }
 
@@ -105,13 +107,14 @@ export function WardrobeApp() {
 
   useEffect(() => {
     if (!ready) return;
-    document.documentElement.classList.toggle("dark", darkMode);
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.classList.toggle("dark", theme === "dark");
     try {
-      localStorage.setItem("wardrobe-theme-v1", darkMode ? "dark" : "light");
+      localStorage.setItem("wardrobe-theme-v1", theme);
     } catch {
       // Ignore storage errors for theme preference
     }
-  }, [darkMode, ready]);
+  }, [theme, ready]);
 
   useEffect(() => {
     if (!toast) return;
@@ -164,8 +167,9 @@ export function WardrobeApp() {
     <main className={`wardrobe-app ${panel ? "with-builder" : ""}`}>
       <LiquidGlassDefs />
 
-      {/* Natural atmospheric backdrop (Daylight Botanical vs Sculpted Dark Obsidian Arcs) */}
+      {/* Natural atmospheric backdrop (Sky Wildflowers / Botanical Limewash / Obsidian Arcs) */}
       <div className="ambient-backdrop" aria-hidden="true">
+        <div className="backdrop-layer backdrop-sky" />
         <div className="backdrop-layer backdrop-light" />
         <div className="backdrop-layer backdrop-dark" />
         <div className="backdrop-vignette" />
@@ -230,8 +234,8 @@ export function WardrobeApp() {
             onClose={() => setMenuOpen(false)}
             itemCount={items.length}
             outfitCount={outfits.length}
-            darkMode={darkMode}
-            onToggleDark={() => setDarkMode((prev) => !prev)}
+            theme={theme}
+            onSetTheme={setTheme}
             buildOpen={build}
             onToggleBuild={() => setBuild((prev) => !prev)}
             onAddItem={add}

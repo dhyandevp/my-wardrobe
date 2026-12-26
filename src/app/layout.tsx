@@ -87,15 +87,18 @@ const jsonLd = {
 const themeInitScript = `
 (function() {
   try {
-    var t = localStorage.getItem("wardrobe-theme-v1");
+    var t = localStorage.getItem("wardrobe-theme-v1") || "sky";
+    document.documentElement.dataset.theme = t;
     if (t === "dark") document.documentElement.classList.add("dark");
-  } catch (e) {}
+  } catch (e) {
+    document.documentElement.dataset.theme = "sky";
+  }
 })();
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={interTight.variable} suppressHydrationWarning>
+    <html lang="en" className={interTight.variable} data-theme="sky" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script

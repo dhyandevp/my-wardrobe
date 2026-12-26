@@ -1,10 +1,13 @@
 "use client";
 
 /**
- * Real SVG optical filters for Liquid Glass refraction, chromatic edge dispersion,
- * and smooth gelatinous pill morphing. Applied selectively via progressive enhancement
- * (Chromium renders full SVG backdrop refraction; Safari/Firefox degrade cleanly to
- * multi-layer frosted backdrop-filter + specular rim highlights).
+ * Real SVG optical filters for Liquid Glass refraction, chromatic prism dispersion,
+ * and smooth gelatinous pill morphing.
+ *
+ * Uses a mathematically generated convex rounded-rectangle displacement map
+ * (/images/lg-bevel-map.png) where the center stays flat & readable while the outer
+ * curved bezel refracts Red, Green, and Blue channels at slightly different indices
+ * of refraction (matching real optical glass & the user's reference video).
  */
 export function LiquidGlassDefs() {
   return (
@@ -22,89 +25,102 @@ export function LiquidGlassDefs() {
       }}
     >
       <defs>
-        {/* Organic lens refraction for floating menus & dropdowns (Video 3 look) */}
+        {/* Convex bevel liquid-glass refraction + RGB chromatic edge dispersion */}
         <filter
           id="lg-refract-menu"
-          x="-20%"
-          y="-20%"
-          width="140%"
-          height="140%"
+          x="0%"
+          y="0%"
+          width="100%"
+          height="100%"
           colorInterpolationFilters="sRGB"
         >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.012 0.016"
-            numOctaves="2"
-            seed="7"
-            result="noise"
+          <feImage
+            href="/images/lg-bevel-map.png"
+            x="0"
+            y="0"
+            width="100%"
+            height="100%"
+            preserveAspectRatio="none"
+            result="bevelMap"
           />
-          <feGaussianBlur in="noise" stdDeviation="3" result="softNoise" />
+          {/* Red channel (strongest index shift) */}
           <feDisplacementMap
             in="SourceGraphic"
-            in2="softNoise"
-            scale="24"
+            in2="bevelMap"
+            scale="38"
             xChannelSelector="R"
             yChannelSelector="G"
-            result="displaced"
+            result="dispR"
           />
           <feColorMatrix
-            in="displaced"
-            type="saturate"
-            values="1.22"
-            result="saturated"
-          />
-          {/* Subtle RGB chromatic edge fringe */}
-          <feOffset in="saturated" dx="0.8" dy="0" result="rShift" />
-          <feColorMatrix
-            in="rShift"
+            in="dispR"
             type="matrix"
             values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-            result="red"
+            result="chanR"
           />
-          <feColorMatrix
-            in="saturated"
-            type="matrix"
-            values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
-            result="green"
-          />
-          <feOffset in="saturated" dx="-0.8" dy="0" result="bShift" />
-          <feColorMatrix
-            in="bShift"
-            type="matrix"
-            values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
-            result="blue"
-          />
-          <feBlend in="red" in2="green" mode="screen" result="rg" />
-          <feBlend in="rg" in2="blue" mode="screen" />
-        </filter>
-
-        {/* Subtle wide-surface refraction for frosted panels & top bar (Video 2 look) */}
-        <filter
-          id="lg-refract-soft"
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-          colorInterpolationFilters="sRGB"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.008 0.01"
-            numOctaves="2"
-            seed="12"
-            result="noise"
-          />
-          <feGaussianBlur in="noise" stdDeviation="4" result="softNoise" />
+          {/* Green channel */}
           <feDisplacementMap
             in="SourceGraphic"
-            in2="softNoise"
-            scale="12"
+            in2="bevelMap"
+            scale="30"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="dispG"
+          />
+          <feColorMatrix
+            in="dispG"
+            type="matrix"
+            values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
+            result="chanG"
+          />
+          {/* Blue channel */}
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="bevelMap"
+            scale="22"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="dispB"
+          />
+          <feColorMatrix
+            in="dispB"
+            type="matrix"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
+            result="chanB"
+          />
+          <feBlend in="chanR" in2="chanG" mode="screen" result="rg" />
+          <feBlend in="rg" in2="chanB" mode="screen" result="prism" />
+          <feColorMatrix in="prism" type="saturate" values="1.18" />
+        </filter>
+
+        {/* Gentler optical bevel refraction for top bar & side panels */}
+        <filter
+          id="lg-refract-soft"
+          x="0%"
+          y="0%"
+          width="100%"
+          height="100%"
+          colorInterpolationFilters="sRGB"
+        >
+          <feImage
+            href="/images/lg-bevel-map.png"
+            x="0"
+            y="0"
+            width="100%"
+            height="100%"
+            preserveAspectRatio="none"
+            result="softMap"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="softMap"
+            scale="18"
             xChannelSelector="R"
             yChannelSelector="G"
           />
         </filter>
 
-        {/* Smooth gooey metaball threshold for morphing pill clusters (Video 1 look) */}
+        {/* Smooth gooey metaball threshold for morphing pill clusters */}
         <filter id="lg-gooey">
           <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
           <feColorMatrix

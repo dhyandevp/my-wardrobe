@@ -7,6 +7,7 @@ export default function HomePage() {
       fallback={
         <main className="wardrobe-app" aria-busy="true">
           <div className="ambient-backdrop" aria-hidden="true">
+            <div className="backdrop-layer backdrop-sky" />
             <div className="backdrop-layer backdrop-light" />
             <div className="backdrop-layer backdrop-dark" />
           </div>

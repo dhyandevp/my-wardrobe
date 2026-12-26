@@ -42,3 +42,4 @@ test-results/
 *.sln
 *.sw?
 next-env.d.ts
+tsconfig.tsbuildinfo

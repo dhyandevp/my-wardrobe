@@ -13,13 +13,15 @@ import {
   Sun,
 } from "lucide-react";
 
+export type BackdropTheme = "sky" | "studio" | "dark";
+
 interface WardrobeMenuProps {
   open: boolean;
   onClose: () => void;
   itemCount: number;
   outfitCount: number;
-  darkMode: boolean;
-  onToggleDark: () => void;
+  theme: BackdropTheme;
+  onSetTheme: (theme: BackdropTheme) => void;
   buildOpen: boolean;
   onToggleBuild: () => void;
   onAddItem: () => void;
@@ -32,15 +34,16 @@ interface WardrobeMenuProps {
 /**
  * Floating Liquid Glass dropdown menu inspired by Apple Liquid Glass & the user's
  * reference image/videos: separated header pill card with glowing count badge,
- * frosted refractive menu surface, sliding glass hover pill, and tactile dark-mode switch.
+ * crystal-clear beveled refractive menu surface, sliding glass hover pill, and
+ * backdrop mode switcher (Sky, Studio, Dark).
  */
 export function WardrobeMenu({
   open,
   onClose,
   itemCount,
   outfitCount,
-  darkMode,
-  onToggleDark,
+  theme,
+  onSetTheme,
   buildOpen,
   onToggleBuild,
   onAddItem,
@@ -158,18 +161,36 @@ export function WardrobeMenu({
             ref={setRowRef(1)}
             type="button"
             role="menuitemcheckbox"
-            aria-checked={darkMode}
+            aria-checked={theme === "dark"}
             className="lg-menu-row"
             onMouseEnter={() => setHoveredIdx(1)}
             onFocus={() => setHoveredIdx(1)}
-            onClick={onToggleDark}
+            onClick={() => onSetTheme(theme === "dark" ? "sky" : "dark")}
           >
-            {darkMode ? <Moon size={16} strokeWidth={1.7} /> : <Sun size={16} strokeWidth={1.7} />}
-            <span>{darkMode ? "Dark Mode" : "Natural Light"}</span>
-            <span className={`lg-switch ${darkMode ? "on" : ""}`} aria-hidden="true">
+            {theme === "dark" ? (
+              <Moon size={16} strokeWidth={1.7} />
+            ) : (
+              <Sun size={16} strokeWidth={1.7} />
+            )}
+            <span>{theme === "dark" ? "Dark Mode" : "Sky Daylight"}</span>
+            <span className={`lg-switch ${theme === "dark" ? "on" : ""}`} aria-hidden="true">
               <span className="lg-switch-thumb" />
             </span>
           </button>
+
+          <div className="lg-theme-segmented" role="group" aria-label="Backdrop style">
+            {(["sky", "studio", "dark"] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                className={`lg-theme-chip ${theme === mode ? "active" : ""}`}
+                aria-pressed={theme === mode}
+                onClick={() => onSetTheme(mode)}
+              >
+                {mode === "sky" ? "Sky" : mode === "studio" ? "Botanical" : "Obsidian"}
+              </button>
+            ))}
+          </div>
 
           <button
             ref={setRowRef(2)}

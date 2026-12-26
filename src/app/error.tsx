@@ -17,6 +17,7 @@ export default function GlobalError({
   return (
     <main className="wardrobe-app status-page">
       <div className="ambient-backdrop" aria-hidden="true">
+        <div className="backdrop-layer backdrop-sky" />
         <div className="backdrop-layer backdrop-light" />
         <div className="backdrop-layer backdrop-dark" />
         <div className="backdrop-vignette" />
