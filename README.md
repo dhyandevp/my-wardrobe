@@ -34,7 +34,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Copy `.env.example` if you want to override defaults locally:
 
-- `NEXT_PUBLIC_SITE_URL` *(optional, BUILD)* — canonical base URL used for SEO metadata, Open Graph tags, `robots.txt`, and `sitemap.xml` (defaults to `https://my-wardrobe.workers.dev`).
+- `NEXT_PUBLIC_SITE_URL` *(optional, BUILD)* — canonical base URL used for SEO metadata, Open Graph tags, `robots.txt`, and `sitemap.xml` (defaults to `https://my-wardrobe.this-is-testproject.workers.dev`).
 
 ## Deployment
 

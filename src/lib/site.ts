@@ -1,5 +1,6 @@
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://my-wardrobe.workers.dev";
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
+  "https://my-wardrobe.this-is-testproject.workers.dev";
 
 export const SITE_NAME = "My Wardrobe";
 export const SITE_TAGLINE = "Your clothes, hung on one calm glass rail.";
