@@ -1,6 +1,9 @@
+"use client";
+
 import type { Item } from "@/data/wardrobe";
+
 export function Garment({ item, priority = false }: { item: Item; priority?: boolean }) {
-  if (item.image)
+  if (item.image) {
     return (
       <img
         className="garment-photo"
@@ -9,9 +12,11 @@ export function Garment({ item, priority = false }: { item: Item; priority?: boo
         width={600}
         height={800}
         fetchPriority={priority ? "high" : "auto"}
+        loading={priority ? "eager" : "lazy"}
         draggable={false}
       />
     );
+  }
   const pants = item.category === "pant";
   return (
     <svg className="garment-shape" viewBox="0 0 240 300" role="img" aria-label={item.name}>
@@ -27,9 +32,7 @@ export function Garment({ item, priority = false }: { item: Item; priority?: boo
       />
       <g fill="none" stroke="black" strokeOpacity=".12" strokeWidth="2">
         {pants ? (
-          <>
-            <path d="M65 26H178M120 27V104M76 70L65 266M164 70L175 266" />
-          </>
+          <path d="M65 26H178M120 27V104M76 70L65 266M164 70L175 266" />
         ) : (
           <>
             <path d="M77 32Q120 79 163 32M76 112L85 248M163 120L155 255" />
@@ -45,10 +48,11 @@ export function Garment({ item, priority = false }: { item: Item; priority?: boo
     </svg>
   );
 }
+
 export function Hanger({ pants }: { pants: boolean }) {
   return (
     <svg className="hanger" viewBox="0 0 240 90" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="1.2">
+      <g fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
         <path d="M120 21V15C120 4 138 4 138 14C138 20 127 22 120 29V39" />
         {pants ? (
           <>
@@ -62,7 +66,14 @@ export function Hanger({ pants }: { pants: boolean }) {
     </svg>
   );
 }
-export function OutfitFigure({ top, bottom }: { top: Item | undefined; bottom: Item | undefined }) {
+
+export function OutfitFigure({
+  top,
+  bottom,
+}: {
+  top: Item | undefined;
+  bottom: Item | undefined;
+}) {
   return (
     <div className="outfit-figure">
       <div className={`outfit-top ${top ? "" : "empty-slot"}`}>

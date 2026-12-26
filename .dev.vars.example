@@ -1,0 +1,2 @@
+# Local preview environment variables (copied to .dev.vars if needed; never commit .dev.vars).
+NEXT_PUBLIC_SITE_URL=http://localhost:8787
