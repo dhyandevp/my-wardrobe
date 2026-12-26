@@ -13,10 +13,7 @@ const interTight = localFont({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e9e7e2" },
-    { media: "(prefers-color-scheme: dark)", color: "#141416" },
-  ],
+  themeColor: "#7ea19d",
 };
 
 export const metadata: Metadata = {
@@ -87,18 +84,17 @@ const jsonLd = {
 const themeInitScript = `
 (function() {
   try {
-    var t = localStorage.getItem("wardrobe-theme-v1") || "sky";
-    document.documentElement.dataset.theme = t;
-    if (t === "dark") document.documentElement.classList.add("dark");
+    var t = localStorage.getItem("wardrobe-theme-v1");
+    document.documentElement.dataset.theme = t === "alpine" ? "alpine" : "meadow";
   } catch (e) {
-    document.documentElement.dataset.theme = "sky";
+    document.documentElement.dataset.theme = "meadow";
   }
 })();
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={interTight.variable} data-theme="sky" suppressHydrationWarning>
+    <html lang="en" className={interTight.variable} data-theme="meadow" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script

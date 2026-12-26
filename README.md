@@ -1,6 +1,6 @@
 # My Wardrobe
 
-A calm, liquid-glass digital wardrobe and outfit builder. Browse your clothes on a tactile hanging rail, mix tops and bottoms into saved outfits, track what you wear, and switch effortlessly between sunlit natural light and sculpted obsidian dark mode.
+A calm, liquid-glass digital wardrobe and outfit builder. Browse your clothes on a tactile hanging rail, mix tops and bottoms into saved outfits, track what you wear, and switch smoothly between **Meadow** (Swaledale Valley) and **Alpine** (Parc national des Pyrénées) backdrops.
 
 ## Stack
 

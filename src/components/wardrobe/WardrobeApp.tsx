@@ -35,7 +35,7 @@ export function WardrobeApp() {
   const [items, setItems] = useState<Item[]>(seedItems);
   const [outfits, setOutfits] = useState<Outfit[]>([]);
   const [ready, setReady] = useState(false);
-  const [theme, setTheme] = useState<BackdropTheme>("sky");
+  const [theme, setTheme] = useState<BackdropTheme>("meadow");
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
 
@@ -59,15 +59,9 @@ export function WardrobeApp() {
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem("wardrobe-theme-v1");
-      if (savedTheme === "dark" || savedTheme === "studio" || savedTheme === "sky") {
-        setTheme(savedTheme);
-        document.documentElement.dataset.theme = savedTheme;
-        document.documentElement.classList.toggle("dark", savedTheme === "dark");
-      } else {
-        setTheme("sky");
-        document.documentElement.dataset.theme = "sky";
-        document.documentElement.classList.remove("dark");
-      }
+      const nextTheme: BackdropTheme = savedTheme === "alpine" ? "alpine" : "meadow";
+      setTheme(nextTheme);
+      document.documentElement.dataset.theme = nextTheme;
 
       const saved = localStorage.getItem("wardrobe-v1");
       const looks = localStorage.getItem("outfits-v1");
@@ -108,7 +102,6 @@ export function WardrobeApp() {
   useEffect(() => {
     if (!ready) return;
     document.documentElement.dataset.theme = theme;
-    document.documentElement.classList.toggle("dark", theme === "dark");
     try {
       localStorage.setItem("wardrobe-theme-v1", theme);
     } catch {
@@ -167,11 +160,10 @@ export function WardrobeApp() {
     <main className={`wardrobe-app ${panel ? "with-builder" : ""}`}>
       <LiquidGlassDefs />
 
-      {/* Natural atmospheric backdrop (Sky Wildflowers / Botanical Limewash / Obsidian Arcs) */}
+      {/* Natural atmospheric backdrop: Meadow (Swaledale Valley) or Alpine (Pyrenees) */}
       <div className="ambient-backdrop" aria-hidden="true">
-        <div className="backdrop-layer backdrop-sky" />
-        <div className="backdrop-layer backdrop-light" />
-        <div className="backdrop-layer backdrop-dark" />
+        <div className="backdrop-layer backdrop-meadow" />
+        <div className="backdrop-layer backdrop-alpine" />
         <div className="backdrop-vignette" />
       </div>
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Download,
   Layers,
-  Moon,
+  Mountain,
   Plus,
   RotateCcw,
   Shirt,
@@ -13,7 +13,7 @@ import {
   Sun,
 } from "lucide-react";
 
-export type BackdropTheme = "sky" | "studio" | "dark";
+export type BackdropTheme = "meadow" | "alpine";
 
 interface WardrobeMenuProps {
   open: boolean;
@@ -32,10 +32,9 @@ interface WardrobeMenuProps {
 }
 
 /**
- * Floating Liquid Glass dropdown menu inspired by Apple Liquid Glass & the user's
- * reference image/videos: separated header pill card with glowing count badge,
- * crystal-clear beveled refractive menu surface, sliding glass hover pill, and
- * backdrop mode switcher (Sky, Studio, Dark).
+ * Floating Liquid Glass dropdown menu with detached header pill,
+ * crystal beveled refraction, gliding glass hover pill, and a clean
+ * 2-scene switcher between Meadow (Swaledale Valley) and Alpine (Pyrenees).
  */
 export function WardrobeMenu({
   open,
@@ -107,7 +106,6 @@ export function WardrobeMenu({
 
   return (
     <div className="lg-menu-popover" ref={menuRef} role="menu" aria-label="Wardrobe menu">
-      {/* Header glass pill — mirrors the detached top pill from the reference image */}
       <div className="lg-menu-header">
         <div className="lg-menu-avatar" aria-hidden="true">
           <Shirt size={18} strokeWidth={1.6} />
@@ -123,14 +121,9 @@ export function WardrobeMenu({
         </div>
       </div>
 
-      {/* Main refractive glass dropdown panel */}
-      <div
-        className="lg-menu-body"
-        onMouseLeave={() => setHoveredIdx(null)}
-      >
+      <div className="lg-menu-body" onMouseLeave={() => setHoveredIdx(null)}>
         <div className="lg-menu-refract-layer" aria-hidden="true" />
         <div className="lg-menu-list">
-          {/* Gliding liquid-glass highlight pill (matches reference hover pill) */}
           <div
             className="lg-menu-hover-pill"
             aria-hidden="true"
@@ -161,35 +154,40 @@ export function WardrobeMenu({
             ref={setRowRef(1)}
             type="button"
             role="menuitemcheckbox"
-            aria-checked={theme === "dark"}
+            aria-checked={theme === "alpine"}
             className="lg-menu-row"
             onMouseEnter={() => setHoveredIdx(1)}
             onFocus={() => setHoveredIdx(1)}
-            onClick={() => onSetTheme(theme === "dark" ? "sky" : "dark")}
+            onClick={() => onSetTheme(theme === "alpine" ? "meadow" : "alpine")}
           >
-            {theme === "dark" ? (
-              <Moon size={16} strokeWidth={1.7} />
+            {theme === "alpine" ? (
+              <Mountain size={16} strokeWidth={1.7} />
             ) : (
               <Sun size={16} strokeWidth={1.7} />
             )}
-            <span>{theme === "dark" ? "Dark Mode" : theme === "studio" ? "Blossom Sky" : "Meadow Daylight"}</span>
-            <span className={`lg-switch ${theme === "dark" ? "on" : ""}`} aria-hidden="true">
+            <span>{theme === "alpine" ? "Alpine Valley" : "Meadow Valley"}</span>
+            <span className={`lg-switch ${theme === "alpine" ? "on" : ""}`} aria-hidden="true">
               <span className="lg-switch-thumb" />
             </span>
           </button>
 
-          <div className="lg-theme-segmented" role="group" aria-label="Backdrop style">
-            {(["sky", "studio", "dark"] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className={`lg-theme-chip ${theme === mode ? "active" : ""}`}
-                aria-pressed={theme === mode}
-                onClick={() => onSetTheme(mode)}
-              >
-                {mode === "sky" ? "Meadow" : mode === "studio" ? "Blossom" : "Obsidian"}
-              </button>
-            ))}
+          <div className="lg-theme-segmented two-col" role="group" aria-label="Backdrop style">
+            <button
+              type="button"
+              className={`lg-theme-chip ${theme === "meadow" ? "active" : ""}`}
+              aria-pressed={theme === "meadow"}
+              onClick={() => onSetTheme("meadow")}
+            >
+              Meadow
+            </button>
+            <button
+              type="button"
+              className={`lg-theme-chip ${theme === "alpine" ? "active" : ""}`}
+              aria-pressed={theme === "alpine"}
+              onClick={() => onSetTheme("alpine")}
+            >
+              Alpine
+            </button>
           </div>
 
           <button
