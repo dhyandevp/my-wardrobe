@@ -55,7 +55,8 @@ export function Rail({
   useEffect(() => {
     const el = rail.current;
     if (!el) return;
-    const initialIndex = Math.min(2, items.length - 1);
+    const existingIndex = items.findIndex((i) => i.id === focusedId);
+    const initialIndex = existingIndex >= 0 ? existingIndex : Math.min(2, items.length - 1);
     const child = el.children[initialIndex] as HTMLElement | undefined;
     const initial = items[initialIndex];
     if (initial) onFocus(initial.id);

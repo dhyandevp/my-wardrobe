@@ -9,10 +9,10 @@ import {
   categories,
   categoryNames,
   colorName,
-  includeAdditionalItems,
   isTop,
   normalizeSavedItems,
   seedItems,
+  seedOutfits,
   shuffleOutfit,
   wearItems,
   wearOutfit,
@@ -33,13 +33,13 @@ export function WardrobeApp() {
   const tab = rawTab === "outfits" || categories.includes(rawTab as never) ? rawTab : "all";
 
   const [items, setItems] = useState<Item[]>(seedItems);
-  const [outfits, setOutfits] = useState<Outfit[]>([]);
+  const [outfits, setOutfits] = useState<Outfit[]>(seedOutfits);
   const [ready, setReady] = useState(false);
   const [theme, setTheme] = useState<BackdropTheme>("meadow");
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
 
-  const [focus, setFocus] = useState(seedItems[2]?.id ?? seedItems[0]?.id ?? "");
+  const [focus, setFocus] = useState(seedItems[11]?.id ?? seedItems[0]?.id ?? "");
   const [build, setBuild] = useState(false);
   const [slots, setSlots] = useState({ topId: "", bottomId: "" });
   const [editing, setEditing] = useState<Item | undefined>();
@@ -63,16 +63,13 @@ export function WardrobeApp() {
       setTheme(nextTheme);
       document.documentElement.dataset.theme = nextTheme;
 
-      const saved = localStorage.getItem("wardrobe-v1");
-      const looks = localStorage.getItem("outfits-v1");
+      // Storage upgraded to v2 so browsers seamlessly load the new 20-piece luxury menswear collection
+      const saved = localStorage.getItem("wardrobe-v2");
+      const looks = localStorage.getItem("outfits-v2");
       if (saved) {
         const data: unknown = JSON.parse(saved);
         if (Array.isArray(data) && data.length > 0) {
-          const upgraded = localStorage.getItem("wardrobe-photos-dec25");
-          const migrated = upgraded
-            ? normalizeSavedItems(data as Item[])
-            : includeAdditionalItems(data as Item[]);
-          setItems(migrated);
+          setItems(normalizeSavedItems(data as Item[]));
         }
       }
       if (looks) {
@@ -88,9 +85,8 @@ export function WardrobeApp() {
   useEffect(() => {
     if (!ready) return;
     try {
-      localStorage.setItem("wardrobe-v1", JSON.stringify(items));
-      localStorage.setItem("outfits-v1", JSON.stringify(outfits));
-      localStorage.setItem("wardrobe-photos-dec25", "1");
+      localStorage.setItem("wardrobe-v2", JSON.stringify(items));
+      localStorage.setItem("outfits-v2", JSON.stringify(outfits));
       setError("");
     } catch {
       setError(
@@ -556,7 +552,7 @@ export function WardrobeApp() {
           </DialogTitle>
           <DialogDescription>
             {remove?.kind === "reset"
-              ? "This restores the 11 studio wardrobe pieces and clears saved outfits."
+              ? "This restores all 20 essential luxury menswear pieces and 8 curated outfits."
               : `${remove?.name} will be removed.${
                   remove?.kind === "item"
                     ? " Saved outfits will keep an empty slot for this item."
@@ -573,10 +569,10 @@ export function WardrobeApp() {
               onClick={() => {
                 if (remove?.kind === "reset") {
                   setItems(seedItems);
-                  setOutfits([]);
+                  setOutfits(seedOutfits);
                   setSlots({ topId: "", bottomId: "" });
-                  setFocus(seedItems[2]?.id ?? seedItems[0]?.id ?? "");
-                  setToast("Restored original wardrobe");
+                  setFocus(seedItems[11]?.id ?? seedItems[0]?.id ?? "");
+                  setToast("Restored luxury capsule wardrobe");
                 } else if (remove?.kind === "item") {
                   setItems((current) => current.filter((i) => i.id !== remove.id));
                   setToast(`Removed "${remove.name}"`);

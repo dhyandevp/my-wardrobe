@@ -1036,6 +1036,12 @@ html[data-theme="alpine"] .lg-menu-header {
   font-size: 9px;
   letter-spacing: 0.12em;
   color: var(--foreground);
+  transition: opacity 0.2s ease;
+}
+
+.wardrobe-app:has(.lg-menu-popover) .caption-pill {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .rail-area {
@@ -1749,8 +1755,8 @@ html[data-theme="alpine"] .lg-menu-header {
     padding: 12px 12px 20px;
   }
   .rail-area {
-    height: 360px;
-    margin-top: 18px;
+    height: 340px;
+    margin-top: 10px;
   }
   .rail-item {
     flex-basis: 145px;
