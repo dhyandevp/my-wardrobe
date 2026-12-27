@@ -176,7 +176,7 @@ html[data-theme="meadow"] {
     rgb(255 255 255 / 0.84) 0%,
     rgb(238 244 242 / 0.66) 100%
   );
-  --lg-garment-shadow: drop-shadow(0 22px 26px rgb(18 44 72 / 0.26)) drop-shadow(0 5px 10px rgb(18 44 72 / 0.14));
+  --lg-garment-shadow: drop-shadow(0 16px 20px rgb(18 44 72 / 0.24));
   --lg-floor-glow: rgb(22 52 84 / 0.2);
   --backdrop-meadow-opacity: 1;
   --backdrop-alpine-opacity: 0;
@@ -235,7 +235,7 @@ html[data-theme="alpine"] {
     rgb(255 252 246 / 0.85) 0%,
     rgb(242 235 224 / 0.68) 100%
   );
-  --lg-garment-shadow: drop-shadow(0 22px 26px rgb(28 22 12 / 0.34)) drop-shadow(0 5px 10px rgb(28 22 12 / 0.18));
+  --lg-garment-shadow: drop-shadow(0 16px 20px rgb(28 22 12 / 0.3));
   --lg-floor-glow: rgb(28 22 12 / 0.26);
   --backdrop-meadow-opacity: 0;
   --backdrop-alpine-opacity: 1;
@@ -405,34 +405,25 @@ textarea:focus-visible,
 
 .backdrop-layer {
   position: absolute;
-  inset: -32px;
+  inset: 0;
   background-size: cover;
   background-position: center bottom;
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+  transform: translateZ(0);
+  contain: strict;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
 }
 
 .backdrop-meadow {
   background-image: url("/images/backdrop-meadow.jpg");
   background-position: center bottom;
   opacity: var(--backdrop-meadow-opacity);
-  animation: lg-bg-breathe 26s ease-in-out infinite alternate;
 }
 
 .backdrop-alpine {
   background-image: url("/images/backdrop-alpine.jpg");
   background-position: center;
   opacity: var(--backdrop-alpine-opacity);
-  animation: lg-bg-breathe 28s ease-in-out infinite alternate;
-}
-
-@keyframes lg-bg-breathe {
-  0% {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-  100% {
-    transform: scale(1.045) translate3d(-1.2%, -0.8%, 0);
-  }
 }
 
 .backdrop-vignette {
@@ -448,16 +439,16 @@ textarea:focus-visible,
   background: var(--lg-surface);
   border: 1px solid var(--lg-border-outer);
   box-shadow: var(--lg-rim-shadow), var(--lg-drop-shadow);
-  backdrop-filter: blur(26px) saturate(165%);
-  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
 
 .lg-panel-bar {
   background: var(--lg-surface-strong);
   border: 1px solid var(--lg-border-outer);
   box-shadow: var(--lg-rim-shadow), 0 12px 34px rgb(0 0 0 / 0.08);
-  backdrop-filter: blur(28px) saturate(175%);
-  -webkit-backdrop-filter: blur(28px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
 }
 
 .dark .lg-panel-bar {
@@ -1090,18 +1081,23 @@ html[data-theme="alpine"] .lg-menu-header {
   overflow-y: hidden;
   height: 100%;
   padding: 0 calc(50% - 108px);
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
   touch-action: pan-x;
   user-select: none;
+  will-change: scroll-position;
 }
 
 .rail-scroll::-webkit-scrollbar {
   display: none;
 }
 
-.rail-scroll.dragging {
+.rail-scroll.dragging,
+.rail-scroll.wheel-scrolling {
   scroll-snap-type: none;
+}
+
+.rail-scroll.dragging {
   cursor: grabbing;
 }
 
@@ -1110,6 +1106,7 @@ html[data-theme="alpine"] .lg-menu-header {
   scroll-snap-align: center;
   height: 455px;
   position: relative;
+  contain: layout style;
 }
 
 .garment-button {
@@ -1140,9 +1137,10 @@ html[data-theme="alpine"] .lg-menu-header {
   top: 56px;
   width: 100%;
   height: 295px;
-  transform: scale(0.88);
+  transform: scale(0.88) translateZ(0);
   transform-origin: 50% 0;
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   filter: var(--lg-garment-shadow);
 }
 

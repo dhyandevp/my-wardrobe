@@ -12,7 +12,8 @@ export function Garment({ item, priority = false }: { item: Item; priority?: boo
         width={600}
         height={800}
         fetchPriority={priority ? "high" : "auto"}
-        loading={priority ? "eager" : "lazy"}
+        loading="eager"
+        decoding="async"
         draggable={false}
       />
     );

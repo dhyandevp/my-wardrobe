@@ -22,53 +22,110 @@ export function Rail({
 }) {
   const rail = useRef<HTMLDivElement>(null);
   const drag = useRef({ x: 0, scroll: 0, active: false, moved: false });
+  const focusedRef = useRef(focusedId);
+  focusedRef.current = focusedId;
+  const onFocusRef = useRef(onFocus);
+  onFocusRef.current = onFocus;
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+
+  const centersRef = useRef<number[]>([]);
+  const scrollRafRef = useRef<number | null>(null);
+  const wheelTimerRef = useRef<number | null>(null);
   const itemIdsKey = items.map((i) => i.id).join(",");
+
+  function measureCenters() {
+    const el = rail.current;
+    if (!el) return;
+    const halfViewport = el.clientWidth / 2;
+    centersRef.current = Array.from(el.children).map((child) => {
+      const c = child as HTMLElement;
+      return c.offsetLeft + c.offsetWidth / 2 - halfViewport;
+    });
+  }
 
   function center(index: number) {
     const el = rail.current;
-    const child = el?.children[index] as HTMLElement | undefined;
-    if (el && child) {
+    if (!el) return;
+    if (centersRef.current.length !== itemsRef.current.length) measureCenters();
+    const targetLeft = centersRef.current[index];
+    if (targetLeft !== undefined) {
       el.scrollTo({
-        left: child.offsetLeft + child.offsetWidth / 2 - el.clientWidth / 2,
+        left: targetLeft,
         behavior: "smooth",
       });
     }
   }
 
-  function nearest() {
+  function syncNearestFromScroll() {
+    scrollRafRef.current = null;
     const el = rail.current;
     if (!el) return;
+    const list = itemsRef.current;
+    if (centersRef.current.length !== list.length) measureCenters();
+    const currentScroll = el.scrollLeft;
     let best = 0;
     let dist = Infinity;
-    Array.from(el.children).forEach((child, i) => {
-      const c = child as HTMLElement;
-      const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - el.scrollLeft - el.clientWidth / 2);
+    const centers = centersRef.current;
+    for (let i = 0; i < centers.length; i++) {
+      const c = centers[i];
+      if (c === undefined) continue;
+      const d = Math.abs(c - currentScroll);
       if (d < dist) {
         dist = d;
         best = i;
       }
-    });
-    const item = items[best];
-    if (item) onFocus(item.id);
+    }
+    const item = list[best];
+    if (item && item.id !== focusedRef.current) {
+      onFocusRef.current(item.id);
+    }
+  }
+
+  function handleScroll() {
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = window.requestAnimationFrame(syncNearestFromScroll);
   }
 
   useEffect(() => {
     const el = rail.current;
     if (!el) return;
-    const existingIndex = items.findIndex((i) => i.id === focusedId);
+    measureCenters();
+    const existingIndex = items.findIndex((i) => i.id === focusedRef.current);
     const initialIndex = existingIndex >= 0 ? existingIndex : Math.min(2, items.length - 1);
-    const child = el.children[initialIndex] as HTMLElement | undefined;
     const initial = items[initialIndex];
-    if (initial) onFocus(initial.id);
-    if (child) el.scrollLeft = child.offsetLeft + child.offsetWidth / 2 - el.clientWidth / 2;
-    const wheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        e.preventDefault();
-        el.scrollLeft += e.deltaY;
-      }
+    if (initial && initial.id !== focusedRef.current) onFocusRef.current(initial.id);
+    const targetLeft = centersRef.current[initialIndex];
+    if (targetLeft !== undefined) {
+      el.scrollLeft = targetLeft;
+    }
+
+    const onResize = () => measureCenters();
+    window.addEventListener("resize", onResize, { passive: true });
+
+    const onWheel = (e: WheelEvent) => {
+      // Translate vertical wheel / mouse wheel into smooth horizontal rail scrolling
+      // while temporarily suspending scroll-snap so small wheel ticks never snap back.
+      const delta =
+        Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (delta === 0) return;
+      e.preventDefault();
+      const px = e.deltaMode === 1 ? delta * 36 : e.deltaMode === 2 ? delta * 300 : delta;
+      el.classList.add("wheel-scrolling");
+      el.scrollLeft += px;
+      if (wheelTimerRef.current !== null) window.clearTimeout(wheelTimerRef.current);
+      wheelTimerRef.current = window.setTimeout(() => {
+        el.classList.remove("wheel-scrolling");
+      }, 150);
     };
-    el.addEventListener("wheel", wheel, { passive: false });
-    return () => el.removeEventListener("wheel", wheel);
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      window.removeEventListener("resize", onResize);
+      el.removeEventListener("wheel", onWheel);
+      if (scrollRafRef.current !== null) window.cancelAnimationFrame(scrollRafRef.current);
+      if (wheelTimerRef.current !== null) window.clearTimeout(wheelTimerRef.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemIdsKey]);
 
@@ -91,7 +148,7 @@ export function Rail({
         role="region"
         aria-label="Clothes rail"
         tabIndex={0}
-        onScroll={nearest}
+        onScroll={handleScroll}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
             e.preventDefault();
@@ -111,7 +168,7 @@ export function Rail({
         onPointerMove={(e) => {
           if (drag.current.active) {
             const delta = e.clientX - drag.current.x;
-            if (Math.abs(delta) > 5) {
+            if (Math.abs(delta) > 4) {
               drag.current.moved = true;
               e.currentTarget.classList.add("dragging");
               e.currentTarget.scrollLeft = drag.current.scroll - delta;
